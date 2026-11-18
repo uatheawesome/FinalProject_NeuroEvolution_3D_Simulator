@@ -8,21 +8,23 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # Source files
 set(SOURCES
     main.cpp
-    Neuron.cpp
-    Synapse.cpp
-    Genome.cpp
+        Brain/Neuron.cpp
+        Brain/Synapse.cpp
+        Brain/Genome.cpp
 )
 
 # Header files
 set(HEADERS
-    Neuron.h
-    Synapse.h
-    Genome.h
-    Random.h
-        Species.cpp
-        Species.h
-        Population.cpp
-        Population.h
+        Brain/Neuron.h
+        Brain/Synapse.h
+        Brain/Genome.h
+        Brain/Random.h
+        Brain/Species.cpp
+        Brain/Species.h
+        Brain/Population.cpp
+        Brain/Population.h
+        Example2048.cpp
+        Example2048.h
 )
 
 # Executable target
