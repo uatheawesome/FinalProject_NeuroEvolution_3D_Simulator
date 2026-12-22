@@ -20,7 +20,7 @@ public:
   [[nodiscard]] float GetTotalAdjustedFitness() const;
   void SetSpeciesRepresentative();
   void AdjustFitness();
-  float CompatibilityDelta(const Genome& candidate);//write simlar to procreate
+  float CompatibilityDelta(const Genome& candidate) const;//write simlar to procreate
 
   //Species funcs
   [[nodiscard]] int GenerationsSinceImprovement()const {return this->Staleness;}

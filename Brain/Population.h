@@ -6,15 +6,14 @@
 #define FINALPROJECT_NEUROEVOLUTION_3D_SIMULATOR_POPULATION_H
 #include "Species.h"
 
-class Population
-{
-    std::vector<Species> AllSpecies;
-    Genome* BestGenome = nullptr;
-    int PopulationGenerationCount;
-    public:
-    Population();
-    [[nodiscard]] Genome* FindBestGenome()const;
+class Population {
+  std::vector<Species> AllSpecies;
+  Genome BestGenome;
+  int PopulationGenerationCount;
+
+public:
+  Population();
+  [[nodiscard]] const Genome &FindBestGenome() const;
 };
 
-
-#endif //FINALPROJECT_NEUROEVOLUTION_3D_SIMULATOR_POPULATION_H
+#endif // FINALPROJECT_NEUROEVOLUTION_3D_SIMULATOR_POPULATION_H
