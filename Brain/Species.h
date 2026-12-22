@@ -8,32 +8,33 @@
 
 class Species
 {
-    std::vector<Genome> Members;
-    Genome Representative;
-    float BestFitnessEver = 0.0f;
-    int Staleness = 0;
-    public:
-    explicit Species(const Genome& firstMember);
+  std::vector<Genome> Members;
+  Genome Representative;
+  float BestFitnessEver = 0.0f;
+  int Staleness = 0;
+public:
+  explicit Species(const Genome& firstMember);
 
-    //fitness funcs
-    [[nodiscard]] float FindBestFitness()const;
-    [[nodiscard]] float GetTotalAdjustedFitness() const;
-    void SetSpeciesRepresentative();
-    void AdjustFitness();
-    float CompatibilityDelta(const Genome& candidate);//write simlar to procreate
+  //fitness funcs
+  [[nodiscard]] float FindBestFitness()const;
+  [[nodiscard]] float GetTotalAdjustedFitness() const;
+  void SetSpeciesRepresentative();
+  void AdjustFitness();
+  float CompatibilityDelta(const Genome& candidate);//write simlar to procreate
 
-    //Species funcs
-    int GenerationsSinceImprovement();
-    void CullSpecies();
-    void UpdateStagnation();
+  //Species funcs
+  [[nodiscard]] int GenerationsSinceImprovement()const {return this->Staleness;}
+  void CullSpecies();
+  void UpdateStagnation();
 
-    //array manipulation
-    void ClearMembers();
-    void AddMember(const Genome& g);
-    [[nodiscard]] bool IsEmpty() const { return Members.empty(); }
+  //array manipulation
+  void ClearMembers();
+  void AddMember(const Genome& g);
+  void SortByFitness();
+  [[nodiscard]] bool IsEmpty() const { return Members.empty(); }
 
-    //getters setters
-    [[nodiscard]] float GetBestFitnessEver() const{return this->BestFitnessEver;}
+  //getters setters
+  [[nodiscard]] float GetBestFitnessEver() const{return this->BestFitnessEver;}
 };
 //add when to mutate etc
 

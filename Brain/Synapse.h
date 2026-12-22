@@ -4,12 +4,15 @@
 
 #ifndef FINALPROJECT_NEUROEVOLUTION_3D_SIMULATOR_SYNAPSE_H
 #define FINALPROJECT_NEUROEVOLUTION_3D_SIMULATOR_SYNAPSE_H
+#include <map>
+#include <utility>
 #include <vector>
 
 class Synapse
 {
     bool Enabled;
     static int GlobalInnovation;
+    static std::map<std::pair<int, int>, int> InnovationHistory;
     int SynapseInnovation;
     float Weight;
     int In_Neuron_ID;
@@ -17,6 +20,7 @@ class Synapse
 
 public:
     Synapse( int In_Neuron_ID, int Out_Neuron_ID);
+    static void ResetInnovationHistory() { InnovationHistory.clear(); }
     void Disable(){this->Enabled=false;}
     void Enable(){this->Enabled=true;}
     [[nodiscard]] bool IsEnabled() const{return this->Enabled;}

@@ -6,11 +6,21 @@
 #include "Random.h"
 #include <random>
 int Synapse::GlobalInnovation = 0;
+std::map<std::pair<int, int>, int> Synapse::InnovationHistory;
 
 Synapse::Synapse( int In_Neuron_ID, int Out_Neuron_ID)
 {
     this->Enabled = true;
-    this->SynapseInnovation = ++GlobalInnovation;
+    auto key = std::make_pair(In_Neuron_ID, Out_Neuron_ID);
+    if (auto it = InnovationHistory.find(key); it != InnovationHistory.end())
+    {
+        this->SynapseInnovation = it->second;
+    }
+    else
+    {
+        this->SynapseInnovation = ++GlobalInnovation;
+        InnovationHistory[key] = this->SynapseInnovation;
+    }
     this->Weight = UniformFloat(RandomGen);
     this->In_Neuron_ID = In_Neuron_ID;
     this->Out_Neuron_ID = Out_Neuron_ID;

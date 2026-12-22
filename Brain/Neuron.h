@@ -14,6 +14,7 @@ public:
     static int NeuronIDCounter;
     enum class NeuronTypes { INPUT, OUTPUT, HIDDEN};
     Neuron(NeuronTypes Type);
+    Neuron(int id, NeuronTypes Type);
     Neuron();
     void SetNeuronType(NeuronTypes Type){this->ThisNeuronType = Type;}
     [[nodiscard]] int GetNeuronID() const{return this->NeuronID;}

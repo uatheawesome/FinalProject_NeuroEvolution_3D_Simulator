@@ -6,36 +6,68 @@
 #include "Random.h"
 #include <iostream>
 #include <algorithm>
+#include <cmath>
 #include <memory>
 
-int Genome::OutNeuronCount = 0;
 Genome::Genome(int InputCount, int OutputCount)//default build
 {
-    OutNeuronCount = OutputCount;
+    this->OutNeuronCount = OutputCount;
     this->Neurons = std::vector<Neuron>();
     this->Synapses = std::vector<Synapse>();
     this->Fitness = 0;
-    for (size_t i = 0; i < InputCount; i++)
+    for (int i = 0; i < InputCount; i++)
     {
-        auto NewInputNeuron = Neuron(Neuron::NeuronTypes::INPUT);
+        auto NewInputNeuron = Neuron(i + 1, Neuron::NeuronTypes::INPUT);
         this->AddNeuron(NewInputNeuron);
     }
-    for (size_t i = 0; i < OutputCount; i++)
+    for (int i = 0; i < OutputCount; i++)
     {
-        auto NewInputNeuron = Neuron(Neuron::NeuronTypes::OUTPUT);
-        this->AddNeuron(NewInputNeuron);
+        auto NewOutputNeuron = Neuron(InputCount + i + 1, Neuron::NeuronTypes::OUTPUT);
+        this->AddNeuron(NewOutputNeuron);
     }
 }
 Genome::Genome()
 {
     this->Neurons = std::vector<Neuron>();
     this->Synapses = std::vector<Synapse>();
-    auto NewInputNeuron = Neuron(Neuron::NeuronTypes::INPUT);
+    auto NewInputNeuron = Neuron(1, Neuron::NeuronTypes::INPUT);
     this->AddNeuron(NewInputNeuron);
-    NewInputNeuron = Neuron(Neuron::NeuronTypes::OUTPUT);
-    this->AddNeuron(NewInputNeuron);
+    auto NewOutputNeuron = Neuron(2, Neuron::NeuronTypes::OUTPUT);
+    this->AddNeuron(NewOutputNeuron);
     this->Fitness = 0;
-    OutNeuronCount = 1;
+    this->OutNeuronCount = 1;
+}
+void Genome::AddSynapseWithMissingNeurons(const Synapse& NewSynapse, const Genome& SourceGenome)
+{
+    int InID = NewSynapse.GetInNeuronID();
+    int OutID = NewSynapse.GetOutNeuronID();
+    bool HasIn = (this->FindNeuronByID(InID) != nullptr);
+    bool HasOut = (this->FindNeuronByID(OutID) != nullptr);
+    if (!HasIn || !HasOut)
+    {
+        auto SourceNeurons = SourceGenome.GetNeurons();
+        for (size_t i = 0; i < SourceNeurons.size(); i++)
+        {
+            if (!HasIn && SourceNeurons.at(i).GetNeuronID() == InID)
+            {
+                this->AddNeuron(SourceNeurons.at(i));
+                HasIn = true;
+            }
+            if (!HasOut && SourceNeurons.at(i).GetNeuronID() == OutID)
+            {
+                this->AddNeuron(SourceNeurons.at(i));
+                HasOut = true;
+            }
+            if (HasIn && HasOut)
+            {
+                break;
+            }
+        }
+    }
+    if (HasIn && HasOut)
+    {
+        this->AddSynapse(NewSynapse);
+    }
 }
 void Genome::SortSynapsesByInnovation()
 {
@@ -58,7 +90,6 @@ std::unique_ptr<Genome> Genome::Mutation_Procreate(const Genome& Parent1,const G
     const Genome* fitter = &Parent2;
     const Genome* other  = &Parent1;
     auto Child = std::make_unique<Genome>();
-    Child->SetNeurons(fitter->GetNeurons());
     bool equalFitness = (Parent1.GetFitness() == Parent2.GetFitness());
     if (Parent1.GetFitness() >= Parent2.GetFitness())
     {
@@ -67,11 +98,12 @@ std::unique_ptr<Genome> Genome::Mutation_Procreate(const Genome& Parent1,const G
     }
     auto fitterSynapses = fitter->GetSynapses();
     auto otherSynapses = other->GetSynapses();
+    Child->SetNeurons(fitter->GetNeurons());
     //sort lambda id like to change and make a method
     std::sort(fitterSynapses.begin(), fitterSynapses.end(),
-        [](const Synapse& a, const Synapse& b) {
-            return a.GetSynapseInnovation() < b.GetSynapseInnovation();
-        });
+              [](const Synapse &a, const Synapse &b) {
+                  return a.GetSynapseInnovation() < b.GetSynapseInnovation();
+              });
     std::sort(otherSynapses.begin(), otherSynapses.end(),
         [](const Synapse& a, const Synapse& b) {
             return a.GetSynapseInnovation() < b.GetSynapseInnovation();
@@ -97,7 +129,7 @@ std::unique_ptr<Genome> Genome::Mutation_Procreate(const Genome& Parent1,const G
         {
             if (equalFitness)
             {
-                Child->AddSynapse(gene2);
+                Child->AddSynapseWithMissingNeurons(gene2, *other);
             }
             ++j;
         }
@@ -111,7 +143,7 @@ std::unique_ptr<Genome> Genome::Mutation_Procreate(const Genome& Parent1,const G
     if (equalFitness)
     {
         while (j < otherSynapses.size()) {
-            Child->AddSynapse(otherSynapses[j]);
+            Child->AddSynapseWithMissingNeurons(otherSynapses[j], *other);
             ++j;
         }
     }
@@ -187,9 +219,9 @@ void Genome::Mutation_NewWire()
     {
         Neuron* one = this->ReturnRandNeuron();
         Neuron* two = this->ReturnRandNeuron();
-        if (one == nullptr)
+        if (one == nullptr || one->GetNeuronType() == Neuron::NeuronTypes::OUTPUT)
             continue;
-        while (one == two || two == nullptr)
+        while (one == two || two == nullptr || two->GetNeuronType() == Neuron::NeuronTypes::INPUT)
         {
             if (InnerMax == Inner_Mutation_NewWire_MAX_RETRIES)
                 return;
@@ -229,6 +261,18 @@ std::vector<Synapse> Genome::ReturnInSynapsesOfNeuron(int Neuron_ID) const
 
 std::vector<float> Genome:: ForwardPass(const std::vector<float>& inputs)
 {
+    size_t inputCount = 0;
+    for (const auto& neuron : this->Neurons)
+    {
+        if (neuron.GetNeuronType() == Neuron::NeuronTypes::INPUT)
+        {
+            ++inputCount;
+        }
+    }
+    if (inputs.size() < inputCount)
+    {
+        return {};
+    }
     size_t InputIdx = 0;
     for (size_t i = 0; i < this->Neurons.size(); i++)
     {
@@ -237,29 +281,33 @@ std::vector<float> Genome:: ForwardPass(const std::vector<float>& inputs)
             this->Neurons.at(i).SetActivationValue(inputs.at(InputIdx++));
         }
     }
-    std::vector<float> ActivationVector;
-    float ThisActivationValue = 0;
-    Neuron* PreviousNeuron = nullptr;
-    for (size_t i = 0; i < this->Neurons.size(); i++)
-    {
-        Neuron& CurrentNeuron = this->Neurons.at(i);
-        if (CurrentNeuron.GetNeuronType() == Neuron::NeuronTypes::INPUT)
-            continue;
+    auto evaluateNeuron = [&](Neuron& CurrentNeuron) {
+        float ThisActivationValue = 0;
         std::vector<Synapse> ConnectionSynapses = ReturnInSynapsesOfNeuron(CurrentNeuron.GetNeuronID());
         for (size_t j = 0; j < ConnectionSynapses.size(); j++)
         {
-            PreviousNeuron = FindNeuronByID(ConnectionSynapses.at(j).GetInNeuronID());
-            ThisActivationValue += ConnectionSynapses.at(j).GetWeight()*PreviousNeuron->GetActivationValue();
+            if (!ConnectionSynapses.at(j).IsEnabled()) continue;
+            if (const Neuron *PreviousNeuron = FindNeuronByID(ConnectionSynapses.at(j).GetInNeuronID()); PreviousNeuron != nullptr)
+            {
+                ThisActivationValue += ConnectionSynapses.at(j).GetWeight() * PreviousNeuron->GetActivationValue();
+            }
         }
         CurrentNeuron.SetActivationValue(std::tanhf(CurrentNeuron.GetBias() + ThisActivationValue));
-        ThisActivationValue = 0;
-    }
+    };
     for (size_t i = 0; i < this->Neurons.size(); i++)
     {
-        Neuron& CurrentNeuron = this->Neurons.at(i);
-        if (CurrentNeuron.GetNeuronType() == Neuron::NeuronTypes::OUTPUT)
+        if (this->Neurons.at(i).GetNeuronType() == Neuron::NeuronTypes::HIDDEN)
         {
-            ActivationVector.push_back(CurrentNeuron.GetActivationValue());
+            evaluateNeuron(this->Neurons.at(i));
+        }
+    }
+    std::vector<float> ActivationVector;
+    for (size_t i = 0; i < this->Neurons.size(); i++)
+    {
+        if (this->Neurons.at(i).GetNeuronType() == Neuron::NeuronTypes::OUTPUT)
+        {
+            evaluateNeuron(this->Neurons.at(i));
+            ActivationVector.push_back(this->Neurons.at(i).GetActivationValue());
         }
     }
     return ActivationVector;

@@ -15,7 +15,7 @@ class Genome {
     std::vector<Synapse> Synapses;
     float Fitness;
     public:
-    static int OutNeuronCount;
+    int OutNeuronCount;
     Genome(int InputCount,int OutputCount);
     Genome();
 
@@ -32,6 +32,7 @@ class Genome {
 
     void AddNeuron(const Neuron& Neuron){this->Neurons.push_back(Neuron);}
     void AddSynapse(const Synapse &Synapse){this->Synapses.push_back(Synapse);}
+    void AddSynapseWithMissingNeurons(const Synapse& NewSynapse, const Genome& SourceGenome);
     void SortSynapsesByInnovation();
     [[nodiscard]] std::vector<Synapse> GetSynapses()const{return this->Synapses;}
     [[nodiscard]] std::vector<Neuron> GetNeurons()const{return this->Neurons;}
