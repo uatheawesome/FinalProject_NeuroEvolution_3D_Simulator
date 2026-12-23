@@ -21,3 +21,4 @@ Makefile
 *.dylib
 *.exe
 main.cpp
+.idea/editor.xml

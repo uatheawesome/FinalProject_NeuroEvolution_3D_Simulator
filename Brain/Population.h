@@ -12,7 +12,8 @@ class Population {
   int PopulationGenerationCount;
 
 public:
-  Population();
+  Population(int PopulationSize, int InputNodeCount, int OutputNodeCount);
+  void Epoch();
   [[nodiscard]] const Genome &FindBestGenome() const;
 };
 

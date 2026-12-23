@@ -25,6 +25,7 @@ set(HEADERS
         Brain/Population.h
         Example2048.cpp
         Example2048.h
+        Brain/Logger.h
 )
 
 # Executable target
