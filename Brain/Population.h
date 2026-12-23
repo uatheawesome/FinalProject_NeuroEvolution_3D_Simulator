@@ -9,6 +9,7 @@
 class Population {
   std::vector<Species> AllSpecies;
   Genome BestGenome;
+  int PopulationSize;
   int PopulationGenerationCount;
 
 public:

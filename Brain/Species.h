@@ -29,6 +29,7 @@ public:
 
   //array manipulation
   void ClearMembers();
+  [[nodiscard]] std::vector<Genome> GetMembers() const { return Members; }
   void AddMember(const Genome& g);
   void SortByFitness();
   [[nodiscard]] bool IsEmpty() const { return Members.empty(); }
