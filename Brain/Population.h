@@ -11,10 +11,12 @@ class Population {
   Genome BestGenome;
   int PopulationSize;
   int PopulationGenerationCount;
+  static float dt; //Delta Threshold
 
 public:
   Population(int PopulationSize, int InputNodeCount, int OutputNodeCount);
   void Epoch();
+  void UpdateDt() const;
   [[nodiscard]] const Genome &FindBestGenome() const;
 };
 

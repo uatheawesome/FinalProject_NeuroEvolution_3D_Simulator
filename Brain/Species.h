@@ -19,6 +19,7 @@ public:
   [[nodiscard]] float FindBestFitness()const;
   [[nodiscard]] float GetTotalAdjustedFitness() const;
   void SetSpeciesRepresentative();
+  [[nodiscard]] Genome GetRepresentative() const { return Representative; }
   void AdjustFitness();
   [[nodiscard]] float CompatibilityDelta(const Genome& candidate) const;//write similar to procreate
 
@@ -36,6 +37,7 @@ public:
 
   //getters setters
   [[nodiscard]] float GetBestFitnessEver() const{return this->BestFitnessEver;}
+
 };
 //add when to mutate etc
 
